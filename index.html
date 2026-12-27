@@ -144,6 +144,7 @@ const GATOS=[
 let chars=S.g('chars',GATOS);
 let cfg=S.g('cfg',{url:'',key:'',model:'local',cap:123});
 let cur=S.g('cur',0);
+if(cur>=chars.length)cur=0;
 let mem=S.g('mem_'+chars[cur].id,[]);
 let msgs=S.g('msgs_'+chars[cur].id,[]);
 const day=new Date().toISOString().slice(0,10);
@@ -152,7 +153,7 @@ const $=id=>document.getElementById(id), chat=$('chat'), inp=$('inp'), bSend=$('
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const save=()=>{S.s('chars',chars);S.s('cfg',cfg);S.s('cur',cur);S.s('mem_'+chars[cur].id,mem);S.s('msgs_'+chars[cur].id,msgs);S.s('q',quota)};
 
-function top(){
+function paintTop(){
   const c=chars[cur];
   $('nm').textContent=c.name; $('av').textContent=c.name.slice(0,1).toUpperCase();
   $('cap').textContent=quota.n; $('capMax').textContent=cfg.cap;
@@ -173,7 +174,7 @@ function paint(){
 }
 function paintMem(){
   const l=$('mList'); l.innerHTML='';
-  if(!mem.length){l.innerHTML='<div class="empty">nada guardado aún</div>';top();return}
+  if(!mem.length){l.innerHTML='<div class="empty">nada guardado aún</div>';paintTop();return}
   mem.slice().reverse().forEach(m=>{
     const r=document.createElement('div'); r.className='row'+(m.on?' on':'');
     const t=document.createElement('span'); t.style.flex='1'; t.textContent=m.text;
@@ -182,14 +183,14 @@ function paintMem(){
     r.onclick=()=>{m.on=!m.on;save();paintMem()};
     r.append(t,x); l.appendChild(r);
   });
-  top();
+  paintTop();
 }
 function paintChars(){
   const l=$('chars'); l.innerHTML='';
   chars.forEach((c,i)=>{
     const r=document.createElement('div'); r.className='row'+(i===cur?' on':'');
     r.textContent=c.name;
-    r.onclick=()=>{cur=i;mem=S.g('mem_'+c.id,[]);msgs=S.g('msgs_'+c.id,[]);save();paint();paintMem();paintChars();top()};
+    r.onclick=()=>{cur=i;mem=S.g('mem_'+c.id,[]);msgs=S.g('msgs_'+c.id,[]);save();paint();paintMem();paintChars();paintTop()};
     l.appendChild(r);
   });
 }
@@ -238,11 +239,11 @@ async function extract(u,b){
 async function send(){
   const t=inp.value.trim(); if(!t||quota.n>=cfg.cap)return;
   inp.value=''; inp.style.height='auto';
-  msgs.push({r:'user',c:t}); quota.n++; paint(); top(); save();
+  msgs.push({r:'user',c:t}); quota.n++; paint(); paintTop(); save();
   const tp=document.createElement('div'); tp.className='typing'; tp.textContent='escribiendo…'; chat.appendChild(tp);
   bSend.disabled=true; let out;
   try{out=await ask()}catch(e){out='[error: '+e.message+'] revisa la dirección en ajustes.'}
-  tp.remove(); msgs.push({r:'bot',c:out||'…'}); paint(); save(); top();
+  tp.remove(); msgs.push({r:'bot',c:out||'…'}); paint(); save(); paintTop();
   extract(t,out||'');
 }
 bSend.onclick=send;
@@ -256,7 +257,7 @@ $('bCfg').onclick=()=>{show('insp',true);show('main',false);show('side',false);$
 $('tSide').onclick=()=>{show('side',true);show('main',false);show('insp',false)};
 $('tMain').onclick=()=>{show('main',true);show('side',false);show('insp',false)};
 $('tInsp').onclick=()=>{show('insp',true);show('main',false);show('side',false);paintMem()};
-$('swNsfw').onclick=()=>{chars[cur].nsfw=!chars[cur].nsfw;save();top()};
+$('swNsfw').onclick=()=>{chars[cur].nsfw=!chars[cur].nsfw;save();paintTop()};
 
 function fill(){
   const c=chars[cur];
@@ -268,13 +269,13 @@ $('bSave').onclick=()=>{
   cfg.url=$('fUrl').value.trim(); cfg.key=$('fKey').value.trim(); cfg.model=$('fModel').value.trim()||'local';
   cfg.cap=Math.max(10,+$('fCap').value||123);
   c.name=$('fName').value.trim()||c.name; c.card=$('fCard').value.trim()||c.card; c.note=$('fNote').value.trim();
-  save(); top(); paint(); $('bChat').click();
+  save(); paintTop(); paint(); $('bChat').click();
 };
 $('bNew').onclick=()=>{
   const n=prompt('Nombre del gato'); if(!n)return;
   const id=n.toLowerCase().replace(/\W+/g,'-')+'-'+Date.now();
   chars.push({id,name:n,nsfw:true,note:'',card:n+'. '});
-  cur=chars.length-1; mem=[]; msgs=[]; save(); paint(); paintMem(); paintChars(); top(); $('bCfg').click();
+  cur=chars.length-1; mem=[]; msgs=[]; save(); paint(); paintMem(); paintChars(); paintTop(); $('bCfg').click();
 };
 $('bExport').onclick=()=>{
   const blob=new Blob([JSON.stringify({chars,cfg,mem:Object.fromEntries(chars.map(c=>[c.id,S.g('mem_'+c.id,[])])),msgs:Object.fromEntries(chars.map(c=>[c.id,S.g('msgs_'+c.id,[])]))})],{type:'application/json'});
@@ -290,7 +291,7 @@ $('fImport').onchange=e=>{
       Object.entries(d.mem||{}).forEach(([k,v])=>S.s('mem_'+k,v));
       Object.entries(d.msgs||{}).forEach(([k,v])=>S.s('msgs_'+k,v));
       mem=S.g('mem_'+chars[0].id,[]); msgs=S.g('msgs_'+chars[0].id,[]);
-      save(); paint(); paintMem(); paintChars(); Top();}
+      save(); paint(); paintMem(); paintChars(); paintTop();}
   }catch(err){alert('Archivo inválido')}};
   rd.readAsText(f);
 };
@@ -300,7 +301,7 @@ let dp;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('bInstall').hidden=false});
 $('bInstall').onclick=async()=>{if(!dp)return;dp.prompt();dp=null;$('bInstall').hidden=true};
 
-paint(); paintMem(); paintChars(); top();
+paint(); paintMem(); paintChars(); paintTop();
 </script>
 </body>
 </html>
