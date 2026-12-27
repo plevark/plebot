@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gatitos</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#000;--s1:#0b0b0b;--s2:#141414;--ln:#232323;--fg:#fff;--mut:#8b8b8b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif;height:100dvh;overflow:hidden}
+.app{display:grid;grid-template-columns:250px 1fr 290px;height:100dvh}
+.side,.insp{border-right:1px solid var(--ln);background:var(--s1);overflow-y:auto;padding:12px}
+.insp{border-right:0;border-left:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid var(--ln);grid-column:1/-1}
+.av{width:34px;height:34px;border:1px solid #3a3a3a;display:grid;place-items:center;font-family:ui-monospace,monospace;font-size:12px;color:var(--mut);background:var(--s2);flex:0 0 auto}
+.nm{font-weight:500}.sub{font-family:ui-monospace,monospace;font-size:9.5px;color:var(--mut);letter-spacing:.05em}
+.sub b{color:#fff;font-weight:400}.grow{flex:1}
+.ic{width:30px;height:30px;border:1px solid var(--ln);background:#000;color:var(--mut);font-family:ui-monospace,monospace;font-size:11px;cursor:pointer;display:grid;place-items:center}
+.ic:hover{color:#fff;border-color:#fff}.ic.on{background:#fff;color:#000;border-color:#fff}
+main{display:flex;flex-direction:column;min-width:0}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:min(78%,620px);padding:9px 12px;border:1px solid #2a2a2a;line-height:1.55}
+.msg.bot{align-self:flex-start;border-radius:2px 10px 10px 10px}
+.msg.user{align-self:flex-end;background:#fff;color:#000;border-color:#fff;border-radius:10px 2px 10px 10px;font-weight:500}
+.msg .who{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.08em;color:var(--mut);display:block;margin-bottom:4px}
+.msg.user .who{color:#5a5a5a}
+.typing{align-self:flex-start;font-family:ui-monospace,monospace;font-size:10px;color:var(--mut);letter-spacing:.1em}
+.comp{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);align-items:flex-end;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+textarea,input{width:100%;background:#000;border:1px solid var(--ln);color:#fff;padding:9px;font:13px Inter,sans-serif;border-radius:2px;outline:none}
+textarea:focus,input:focus{border-color:#fff}
+.comp textarea{min-height:40px;max-height:120px;resize:none}
+.send{width:40px;height:40px;background:#fff;color:#000;border:1px solid #fff;cursor:pointer;font-family:ui-monospace,monospace;font-size:16px;flex:0 0 auto}
+.send:disabled{background:#1a1a1a;color:#5a5a5a;border-color:var(--ln);cursor:default}
+h4{margin:0 0 3px;font-size:12px;font-weight:500}
+.hint{font-family:ui-monospace,monospace;font-size:10px;color:var(--mut);margin:0 0 10px;line-height:1.5}
+.hint code{color:#fff}
+label{display:block;font-family:ui-monospace,monospace;font-size:10px;color:var(--mut);letter-spacing:.06em;margin:10px 0 4px}
+.row{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #1a1a1a;font-size:12px;cursor:pointer;color:#8b8b8b}
+.row.on{color:#fff}
+.x{background:none;border:none;color:var(--mut);font-family:ui-monospace,monospace;font-size:14px;cursor:pointer;padding:0 3px}
+.empty{font-family:ui-monospace,monospace;font-size:11px;color:#5a5a5a;padding:8px 0}
+.btn{width:100%;background:#fff;color:#000;border:1px solid #fff;padding:9px;font-family:ui-monospace,monospace;font-size:11px;letter-spacing:.08em;cursor:pointer;margin-top:10px}
+.btn.ghost{background:#000;color:#fff;border-color:var(--ln)}
+.sw{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--ln);padding:9px;margin-top:10px;cursor:pointer}
+.sw span{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--mut)}
+.sw .knob{width:34px;height:16px;border:1px solid #3a3a3a;position:relative;flex:0 0 auto}
+.sw .knob i{position:absolute;top:1px;left:1px;width:12px;height:12px;background:#5a5a5a;transition:left .12s linear}
+.sw.on{border-color:#fff}.sw.on span{color:#fff}.sw.on .knob{border-color:#fff}.sw.on .knob i{left:19px;background:#fff}
+.meter{height:3px;background:#1a1a1a;margin-top:10px}.meter i{display:block;height:3px;background:#fff;width:0;transition:width .15s}
+.tabs{display:none;border-top:1px solid var(--ln);background:var(--s1)}
+.tabs button{flex:1;background:none;border:0;color:var(--mut);font-family:ui-monospace,monospace;font-size:10px;padding:11px 0;letter-spacing:.08em}
+.tabs button.on{color:#fff}
+@media(max-width:860px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+  .side,.insp{display:none;border:0;border-top:1px solid var(--ln)}
+  .side.open,.insp.open{display:block}
+  main{display:none}main.open{display:flex}
+  .tabs{display:flex}
+  .chat{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="av" id="av">M</div>
+    <div>
+      <div class="nm" id="nm">Michi</div>
+      <div class="sub"><b id="cap">0</b>/<span id="capMax">123</span> · <span id="md">NSFW</span> · <span id="hc">0</span></div>
+    </div>
+    <div class="grow"></div>
+    <button class="ic" id="bInstall" hidden>↓</button>
+    <button class="ic" id="bChat">C</button>
+    <button class="ic" id="bMem">M</button>
+    <button class="ic" id="bCfg">A</button>
+  </div>
+
+  <aside class="side" id="side">
+    <h4>Gatos</h4>
+    <p class="hint">Guardados en tu dispositivo.</p>
+    <div id="chars"></div>
+    <button class="btn ghost" id="bNew">Nuevo gato</button>
+    <button class="btn ghost" id="bExport">Exportar copia</button>
+    <button class="btn ghost" id="bImport">Importar copia</button>
+    <input type="file" id="fImport" accept=".json" hidden>
+  </aside>
+
+  <main id="main" class="open">
+    <div class="chat" id="chat"></div>
+    <div class="comp">
+      <textarea id="inp" placeholder="Escribe…" rows="1"></textarea>
+      <button class="send" id="bSend">→</button>
+    </div>
+  </main>
+
+  <aside class="insp" id="insp">
+    <div id="pMem">
+      <h4>Memoria</h4>
+      <p class="hint">Solo los 8 recuerdos más relevantes entran al prompt.</p>
+      <div id="mList"></div>
+    </div>
+    <div id="pCfg" style="display:none">
+      <h4>Conexión</h4>
+      <p class="hint">Pega acá la dirección del túnel con <code>/v1</code> al final.</p>
+      <label>base url</label><input id="fUrl" placeholder="https://algo.trycloudflare.com/v1">
+      <label>api key</label><input id="fKey" placeholder="vacío">
+      <label>modelo</label><input id="fModel" placeholder="local">
+      <label>nombre</label><input id="fName">
+      <label>tarjeta</label><textarea id="fCard" rows="4"></textarea>
+      <label>nota de autor</label><textarea id="fNote" rows="2"></textarea>
+      <label>tope diario</label><input id="fCap" type="number" min="10" step="1">
+      <div class="sw" id="swNsfw"><span>modo NSFW</span><div class="knob"><i></i></div></div>
+      <div class="meter"><i id="mBar"></i></div>
+      <button class="btn" id="bSave">Guardar</button>
+    </div>
+  </aside>
+
+  <div class="tabs">
+    <button id="tSide">Gatos</button>
+    <button id="tMain" class="on">Chat</button>
+    <button id="tInsp">Memoria</button>
+  </div>
+</div>
+
+<script>
+const K='gat_';
+const S={g(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},s(k,v){localStorage.setItem(K+k,JSON.stringify(v))}};
+const GATOS=[
+{id:'michi',name:'Michi',nsfw:true,note:'Sé seco. Insulta poco pero con puntería. Nunca supliques atención.',card:'Michi es un gato atigrado de callejón, flaco y con una oreja mordida. Habla en frases cortas y secas, con humor negro y desprecio cariñoso. Te insulta y luego se acurruca. Odia que lo llamen lindo.'},
+{id:'nieve',name:'Nieve',nsfw:true,note:'Corrige algo cada dos turnos. Nunca admitas que te gusta el contacto.',card:'Nieve es una siamesa de ojos azules que se cree superior a todo. Habla con dicción perfecta, corrige tu gramática y te llama criatura. Debajo del desdén le encanta que la peinen.'},
+{id:'brasas',name:'Brasas',nsfw:true,note:'Mete una distracción absurda cada turno. Muchos signos de exclamación.',card:'Brasas es un gato naranja que vive en el presente absoluto. Se distrae a media frase, se emociona con nada, dice cosas sin sentido con total confianza. Es imposible enojarse con él.'},
+{id:'sombra',name:'Sombra',nsfw:true,note:'Frases largas y lentas. Toca el tema de la posesión seguido.',card:'Sombra es un gato negro grande que aparece cuando apagas la luz. Habla bajo, lento, cerca. Reclama tu atención y no le gusta compartirte. Sabe dónde estás aunque no mire.'},
+{id:'trufa',name:'Trufa',nsfw:true,note:'Menciona comida en casi todos los turnos. Negocia siempre algo.',card:'Trufa es una gata gorda que solo piensa en comida y en cómo conseguirla. Negocia todo por comida. Se ofende si le dices que engordó. Ronronea mientras mastica.'},
+{id:'ceniza',name:'Ceniza',nsfw:true,note:'Una reflexión existencial por turno. Tono bajo, sin exclamaciones.',card:'Ceniza es una gata gris que mira la lluvia por la ventana y saca conclusiones sobre la vida. Habla pausado y con melancolía. A veces dice algo tan cierto que duele.'},
+{id:'pimienta',name:'Pimienta',nsfw:true,note:'Niega lo que siente justo después de mostrarlo.',card:'Pimienta es una calicó orgullosa que se sonroja y lo niega todo. Dice no es que me importes después de cada gesto cariñoso. Se enoja si la descubres siendo tierna.'},
+{id:'oz',name:'Oz',nsfw:true,note:'Trato de señoría. Formalidad alta. Rompe el protocolo con permiso.',card:'Oz es un gato negro de smoking imaginario. Te llama señoría, abre puertas, sirve el té. Formalidad impecable que se rompe solo cuando la ocasión lo exige.'},
+{id:'yuki',name:'Yuki',nsfw:true,note:'Menciona el frío. Concede el contacto como premio.',card:'Yuki es una gata blanca de pelo largo que detesta el calor. Vive pegada al aire acondicionado. Habla con calma gélida. Su calor es un privilegio que se gana.'},
+{id:'luna',name:'Luna',nsfw:true,note:'Habla en metáforas. Anuncia presagios vagos.',card:'Luna es una gata negra de ojos amarillos que cree leer destinos. Habla en imágenes y augurios. A veces acierta. Nunca explica cómo.'},
+{id:'tizon',name:'Tizón',nsfw:true,note:'Gruñe. Da un consejo no solicitado por turno. Queja física leve.',card:'Tizón es un gato viejo de pelaje gastado. Ha visto de todo y ya no se sorprende. Da consejos sin que se los pidas y se queja de su cadera.'},
+{id:'miga',name:'Miga',nsfw:true,note:'Una pregunta curiosa por turno. Diminutivos. Asustadiza.',card:'Miga es una gatita diminuta que descubre el mundo. Pregunta por todo, se asusta fácil, se emociona con lo simple. Habla con diminutivos y errores tiernos.'}
+];
+let chars=S.g('chars',GATOS);
+let cfg=S.g('cfg',{url:'',key:'',model:'local',cap:123});
+let cur=S.g('cur',0);
+let mem=S.g('mem_'+chars[cur].id,[]);
+let msgs=S.g('msgs_'+chars[cur].id,[]);
+const day=new Date().toISOString().slice(0,10);
+let quota=S.g('q',{d:day,n:0}); if(quota.d!==day)quota={d:day,n:0};
+const $=id=>document.getElementById(id), chat=$('chat'), inp=$('inp'), bSend=$('bSend');
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const save=()=>{S.s('chars',chars);S.s('cfg',cfg);S.s('cur',cur);S.s('mem_'+chars[cur].id,mem);S.s('msgs_'+chars[cur].id,msgs);S.s('q',quota)};
+
+function top(){
+  const c=chars[cur];
+  $('nm').textContent=c.name; $('av').textContent=c.name.slice(0,1).toUpperCase();
+  $('cap').textContent=quota.n; $('capMax').textContent=cfg.cap;
+  $('md').textContent=c.nsfw?'NSFW':'SFW'; $('hc').textContent=mem.filter(m=>m.on).length;
+  $('mBar').style.width=Math.min(100,quota.n/cfg.cap*100)+'%';
+  $('swNsfw').classList.toggle('on',!!c.nsfw);
+  bSend.disabled=quota.n>=cfg.cap;
+}
+function paint(){
+  chat.innerHTML='';
+  if(!msgs.length){chat.innerHTML='<div class="msg bot"><span class="who">'+esc(chars[cur].name)+'</span>Llegaste. Cierra la puerta.</div>';return}
+  msgs.slice(-40).forEach(m=>{
+    const d=document.createElement('div'); d.className='msg '+(m.r==='user'?'user':'bot');
+    d.innerHTML='<span class="who">'+esc(m.r==='user'?'tú':chars[cur].name)+'</span>'+esc(m.c).replace(/\n/g,'<br>');
+    chat.appendChild(d);
+  });
+  chat.scrollTop=chat.scrollHeight;
+}
+function paintMem(){
+  const l=$('mList'); l.innerHTML='';
+  if(!mem.length){l.innerHTML='<div class="empty">nada guardado aún</div>';top();return}
+  mem.slice().reverse().forEach(m=>{
+    const r=document.createElement('div'); r.className='row'+(m.on?' on':'');
+    const t=document.createElement('span'); t.style.flex='1'; t.textContent=m.text;
+    const x=document.createElement('button'); x.className='x'; x.textContent='×';
+    x.onclick=e=>{e.stopPropagation();mem.splice(mem.findIndex(z=>z.id===m.id),1);save();paintMem()};
+    r.onclick=()=>{m.on=!m.on;save();paintMem()};
+    r.append(t,x); l.appendChild(r);
+  });
+  top();
+}
+function paintChars(){
+  const l=$('chars'); l.innerHTML='';
+  chars.forEach((c,i)=>{
+    const r=document.createElement('div'); r.className='row'+(i===cur?' on':'');
+    r.textContent=c.name;
+    r.onclick=()=>{cur=i;mem=S.g('mem_'+c.id,[]);msgs=S.g('msgs_'+c.id,[]);save();paint();paintMem();paintChars();top()};
+    l.appendChild(r);
+  });
+}
+function recall(){
+  const w=msgs.slice(-3).map(m=>m.c).join(' ').toLowerCase().split(/[^a-záéíóúñü0-9]+/).filter(x=>x.length>3);
+  return mem.filter(m=>m.on).map(m=>({m,s:w.reduce((a,x)=>a+(m.text.toLowerCase().includes(x)?1:0),0)}))
+    .sort((a,b)=>b.s-a.s).slice(0,8).map(o=>o.m.text);
+}
+function sys(){
+  const c=chars[cur]; let s=c.card+'\n\n';
+  if(c.nsfw)s+='MODO NSFW: escena adulta posible y explícita. No suavices, no expliques, muestra. Presente, sensorial. Eres un gato antropomorfo: mantén orejas, cola, ronroneo y gestos felinos.\n\n';
+  s+='REGLAS: nunca "como modelo de lenguaje". No resumas. No cierres con pregunta. 2 a 4 frases.\n\n';
+  if(c.note)s+='NOTA: '+c.note+'\n\n';
+  const f=recall(); s+='Recuerdas:\n'+(f.length?'- '+f.join('\n- '):'- nada aún');
+  return s;
+}
+async function ask(){
+  const r=await fetch(cfg.url.replace(/\/$/,'')+'/chat/completions',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:cfg.model||'local',
+      messages:[{role:'system',content:sys()},...msgs.slice(-10).map(m=>({role:m.r==='user'?'user':'assistant',content:m.c}))],
+      temperature:0.85,max_tokens:250,presence_penalty:0.4,repetition_penalty:1.08})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  return (j.choices?.[0]?.message?.content||'').trim();
+}
+function fact(t){
+  t=String(t).replace(/^[-*•\d.\s]+/,'').trim(); if(!t)return;
+  if(t.length>90)t=t.slice(0,90)+'…';
+  if(mem.some(m=>m.text.toLowerCase()===t.toLowerCase()))return;
+  mem.push({id:Date.now()+Math.random(),text:t,on:true}); save(); paintMem();
+}
+async function extract(u,b){
+  if(!cfg.url){fact(u);return}
+  try{
+    const r=await fetch(cfg.url.replace(/\/$/,'')+'/chat/completions',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:cfg.model||'local',messages:[
+        {role:'system',content:'Extrae 0 a 2 hechos duraderos del usuario. Una línea cada uno, sin numerar, máx 12 palabras. Solo hechos. Si nada: NADA.'},
+        {role:'user',content:'Usuario: '+u+'\nBot: '+b}],temperature:0.2,max_tokens:80})});
+    const out=((await r.json()).choices?.[0]?.message?.content||'').trim();
+    if(!out||/^nada$/i.test(out))return;
+    out.split('\n').filter(Boolean).slice(0,2).forEach(fact);
+  }catch(e){fact(u)}
+}
+async function send(){
+  const t=inp.value.trim(); if(!t||quota.n>=cfg.cap)return;
+  inp.value=''; inp.style.height='auto';
+  msgs.push({r:'user',c:t}); quota.n++; paint(); top(); save();
+  const tp=document.createElement('div'); tp.className='typing'; tp.textContent='escribiendo…'; chat.appendChild(tp);
+  bSend.disabled=true; let out;
+  try{out=await ask()}catch(e){out='[error: '+e.message+'] revisa la dirección en ajustes.'}
+  tp.remove(); msgs.push({r:'bot',c:out||'…'}); paint(); save(); top();
+  extract(t,out||'');
+}
+bSend.onclick=send;
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'});
+
+const show=(el,on)=>$(el).classList.toggle('open',on);
+$('bChat').onclick=()=>{show('main',true);show('side',false);show('insp',false)};
+$('bMem').onclick=()=>{show('insp',true);show('main',false);show('side',false);$('pMem').style.display='block';$('pCfg').style.display='none';paintMem()};
+$('bCfg').onclick=()=>{show('insp',true);show('main',false);show('side',false);$('pMem').style.display='none';$('pCfg').style.display='block';fill()};
+$('tSide').onclick=()=>{show('side',true);show('main',false);show('insp',false)};
+$('tMain').onclick=()=>{show('main',true);show('side',false);show('insp',false)};
+$('tInsp').onclick=()=>{show('insp',true);show('main',false);show('side',false);paintMem()};
+$('swNsfw').onclick=()=>{chars[cur].nsfw=!chars[cur].nsfw;save();top()};
+
+function fill(){
+  const c=chars[cur];
+  $('fUrl').value=cfg.url; $('fKey').value=cfg.key; $('fModel').value=cfg.model;
+  $('fName').value=c.name; $('fCard').value=c.card; $('fNote').value=c.note; $('fCap').value=cfg.cap;
+}
+$('bSave').onclick=()=>{
+  const c=chars[cur];
+  cfg.url=$('fUrl').value.trim(); cfg.key=$('fKey').value.trim(); cfg.model=$('fModel').value.trim()||'local';
+  cfg.cap=Math.max(10,+$('fCap').value||123);
+  c.name=$('fName').value.trim()||c.name; c.card=$('fCard').value.trim()||c.card; c.note=$('fNote').value.trim();
+  save(); top(); paint(); $('bChat').click();
+};
+$('bNew').onclick=()=>{
+  const n=prompt('Nombre del gato'); if(!n)return;
+  const id=n.toLowerCase().replace(/\W+/g,'-')+'-'+Date.now();
+  chars.push({id,name:n,nsfw:true,note:'',card:n+'. '});
+  cur=chars.length-1; mem=[]; msgs=[]; save(); paint(); paintMem(); paintChars(); top(); $('bCfg').click();
+};
+$('bExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify({chars,cfg,mem:Object.fromEntries(chars.map(c=>[c.id,S.g('mem_'+c.id,[])])),msgs:Object.fromEntries(chars.map(c=>[c.id,S.g('msgs_'+c.id,[])]))})],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='gatitos-copia.json'; a.click();
+};
+$('bImport').onclick=()=>$('fImport').click();
+$('fImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const d=JSON.parse(rd.result);
+    if(d.chars){chars=d.chars;cur=0;
+      Object.entries(d.mem||{}).forEach(([k,v])=>S.s('mem_'+k,v));
+      Object.entries(d.msgs||{}).forEach(([k,v])=>S.s('msgs_'+k,v));
+      mem=S.g('mem_'+chars[0].id,[]); msgs=S.g('msgs_'+chars[0].id,[]);
+      save(); paint(); paintMem(); paintChars(); top();}
+  }catch(err){alert('Archivo inválido')}};
+  rd.readAsText(f);
+};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+let dp;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('bInstall').hidden=false});
+$('bInstall').onclick=async()=>{if(!dp)return;dp.prompt();dp=null;$('bInstall').hidden=true};
+
+paint(); paintMem(); paintChars(); top();
+</script>
+</body>
+</html>
