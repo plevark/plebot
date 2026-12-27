@@ -290,7 +290,7 @@ $('fImport').onchange=e=>{
       Object.entries(d.mem||{}).forEach(([k,v])=>S.s('mem_'+k,v));
       Object.entries(d.msgs||{}).forEach(([k,v])=>S.s('msgs_'+k,v));
       mem=S.g('mem_'+chars[0].id,[]); msgs=S.g('msgs_'+chars[0].id,[]);
-      save(); paint(); paintMem(); paintChars(); paintTop();}
+      save(); paint(); paintMem(); paintChars(); Top();}
   }catch(err){alert('Archivo inválido')}};
   rd.readAsText(f);
 };
